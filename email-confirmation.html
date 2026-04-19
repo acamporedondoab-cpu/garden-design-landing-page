@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consultation Request Received — Verdant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garant:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet" />
+  <!--[if mso]>
+  <noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
+  <![endif]-->
+</head>
+<body style="margin:0; padding:0; background:#0C1A12; font-family:'DM Sans', Arial, sans-serif;">
+
+  <!-- Outer wrapper -->
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0C1A12; padding: 48px 20px;">
+    <tr>
+      <td align="center">
+
+        <!-- Email container -->
+        <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; background:#F5F0E8;">
+
+          <!-- ─── Header ─── -->
+          <tr>
+            <td style="background:#0C1A12; padding: 36px 48px 28px; border-bottom: 1px solid rgba(184,150,90,0.25);">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td>
+                    <span style="font-family:'Cormorant Garant', Georgia, serif; font-size:22px; font-weight:600; letter-spacing:0.04em; color:#F5F0E8;">
+                      Verdant<span style="color:#B8965A;">.</span>
+                    </span>
+                  </td>
+                  <td align="right">
+                    <span style="font-family:'DM Sans', Arial, sans-serif; font-size:10px; font-weight:400; letter-spacing:0.2em; text-transform:uppercase; color:rgba(245,240,232,0.45);">
+                      Luxury Garden Design
+                    </span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- ─── Gold accent rule ─── -->
+          <tr>
+            <td style="background: linear-gradient(to right, #0C1A12, #B8965A, #0C1A12); height:1px; font-size:0; line-height:0;">&nbsp;</td>
+          </tr>
+
+          <!-- ─── Hero band ─── -->
+          <tr>
+            <td style="background:#1C3D2D; padding: 40px 48px 36px;">
+              <p style="margin:0 0 8px; font-family:'DM Sans', Arial, sans-serif; font-size:10px; font-weight:400; letter-spacing:0.22em; text-transform:uppercase; color:#B8965A;">
+                Consultation Request
+              </p>
+              <h1 style="margin:0; font-family:'Cormorant Garant', Georgia, serif; font-size:36px; font-weight:600; line-height:1.1; letter-spacing:-0.02em; color:#F5F0E8;">
+                We've received<br /><em style="font-style:italic; color:#D4B07A;">your request</em>
+              </h1>
+            </td>
+          </tr>
+
+          <!-- ─── Body ─── -->
+          <tr>
+            <td style="padding: 40px 48px 12px; background:#F5F0E8;">
+              <p style="margin:0 0 20px; font-family:'DM Sans', Arial, sans-serif; font-size:15px; font-weight:400; color:#0C1A12; line-height:1.4;">
+                Hi <strong style="font-weight:500;">{{$json["name"]}}</strong>,
+              </p>
+              <p style="margin:0 0 24px; font-family:'DM Sans', Arial, sans-serif; font-size:14px; font-weight:300; color:#3a3a3a; line-height:1.75;">
+                Thank you for reaching out to <strong style="font-weight:500; color:#0C1A12;">Verdant</strong>. We've received your consultation request and one of our senior designers will be in touch within <strong style="font-weight:500; color:#0C1A12;">24 hours</strong> to confirm your appointment.
+              </p>
+            </td>
+          </tr>
+
+          <!-- ─── Details card ─── -->
+          <tr>
+            <td style="padding: 0 48px 32px; background:#F5F0E8;">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0"
+                style="background:#ffffff; border-left: 3px solid #B8965A; padding:0;">
+                <tr>
+                  <td style="padding: 20px 24px;">
+                    <p style="margin:0 0 4px; font-family:'DM Sans', Arial, sans-serif; font-size:10px; font-weight:400; letter-spacing:0.18em; text-transform:uppercase; color:#B8965A;">
+                      Your Details
+                    </p>
+                    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;">
+                      <tr>
+                        <td style="font-family:'DM Sans',Arial,sans-serif; font-size:12px; font-weight:400; color:#888; padding-bottom:8px; width:130px;">Preferred Date</td>
+                        <td style="font-family:'DM Sans',Arial,sans-serif; font-size:13px; font-weight:400; color:#0C1A12; padding-bottom:8px;">{{$json["preferred_date"] || "To be confirmed"}}</td>
+                      </tr>
+                      <tr>
+                        <td style="font-family:'DM Sans',Arial,sans-serif; font-size:12px; font-weight:400; color:#888; padding-bottom:8px;">Phone</td>
+                        <td style="font-family:'DM Sans',Arial,sans-serif; font-size:13px; font-weight:400; color:#0C1A12; padding-bottom:8px;">{{$json["phone"] || "Not provided"}}</td>
+                      </tr>
+                      <tr>
+                        <td style="font-family:'DM Sans',Arial,sans-serif; font-size:12px; font-weight:400; color:#888; vertical-align:top;">Your Garden</td>
+                        <td style="font-family:'DM Sans',Arial,sans-serif; font-size:13px; font-weight:300; color:#3a3a3a; line-height:1.65;">{{$json["garden_details"] || "Not specified"}}</td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- ─── What happens next ─── -->
+          <tr>
+            <td style="padding: 0 48px 36px; background:#F5F0E8;">
+              <p style="margin:0 0 14px; font-family:'DM Sans', Arial, sans-serif; font-size:13px; font-weight:400; color:#0C1A12;">
+                What happens next:
+              </p>
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="vertical-align:top; padding-right:12px; padding-bottom:10px; width:20px;">
+                    <span style="font-family:'Cormorant Garant',Georgia,serif; font-size:15px; font-weight:600; color:#B8965A;">1.</span>
+                  </td>
+                  <td style="font-family:'DM Sans',Arial,sans-serif; font-size:13px; font-weight:300; color:#3a3a3a; line-height:1.65; padding-bottom:10px;">
+                    A senior designer will call to confirm your site visit date and time.
+                  </td>
+                </tr>
+                <tr>
+                  <td style="vertical-align:top; padding-right:12px; padding-bottom:10px; width:20px;">
+                    <span style="font-family:'Cormorant Garant',Georgia,serif; font-size:15px; font-weight:600; color:#B8965A;">2.</span>
+                  </td>
+                  <td style="font-family:'DM Sans',Arial,sans-serif; font-size:13px; font-weight:300; color:#3a3a3a; line-height:1.65; padding-bottom:10px;">
+                    We'll visit your garden, take measurements, and discuss your vision in detail.
+                  </td>
+                </tr>
+                <tr>
+                  <td style="vertical-align:top; padding-right:12px; width:20px;">
+                    <span style="font-family:'Cormorant Garant',Georgia,serif; font-size:15px; font-weight:600; color:#B8965A;">3.</span>
+                  </td>
+                  <td style="font-family:'DM Sans',Arial,sans-serif; font-size:13px; font-weight:300; color:#3a3a3a; line-height:1.65;">
+                    Within 5 days you'll receive an initial design concept and proposal.
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- ─── CTA buttons ─── -->
+          <tr>
+            <td style="padding: 0 48px 44px; background:#F5F0E8;">
+              <table cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="padding-right:12px;">
+                    <a href="https://verdant.design" target="_blank"
+                      style="display:inline-block; background:#B8965A; color:#0C1A12; font-family:'DM Sans',Arial,sans-serif; font-size:11px; font-weight:500; letter-spacing:0.14em; text-transform:uppercase; text-decoration:none; padding:13px 24px;">
+                      Visit Our Portfolio
+                    </a>
+                  </td>
+                  <td>
+                    <a href="mailto:hello@verdant.design" target="_blank"
+                      style="display:inline-block; border:1px solid #B8965A; color:#B8965A; font-family:'DM Sans',Arial,sans-serif; font-size:11px; font-weight:400; letter-spacing:0.14em; text-transform:uppercase; text-decoration:none; padding:12px 24px;">
+                      Reply to This Email
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- ─── Footer ─── -->
+          <tr>
+            <td style="background:#0C1A12; padding: 28px 48px; border-top: 1px solid rgba(184,150,90,0.2);">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td>
+                    <span style="font-family:'Cormorant Garant',Georgia,serif; font-size:16px; font-weight:600; letter-spacing:0.04em; color:#F5F0E8;">
+                      Verdant<span style="color:#B8965A;">.</span>
+                    </span>
+                    <p style="margin:6px 0 0; font-family:'DM Sans',Arial,sans-serif; font-size:11px; font-weight:300; color:rgba(245,240,232,0.35); letter-spacing:0.06em;">
+                      Luxury Garden Design · London &amp; Home Counties
+                    </p>
+                  </td>
+                  <td align="right" valign="middle">
+                    <p style="margin:0; font-family:'DM Sans',Arial,sans-serif; font-size:11px; font-weight:300; color:rgba(245,240,232,0.3); line-height:1.6;">
+                      hello@verdant.design<br />
+                      +44 20 0000 0000
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- ─── Legal fine print ─── -->
+          <tr>
+            <td style="background:#060e09; padding: 16px 48px;">
+              <p style="margin:0; font-family:'DM Sans',Arial,sans-serif; font-size:10px; font-weight:300; color:rgba(245,240,232,0.2); line-height:1.6;">
+                You're receiving this because you submitted a consultation request on verdant.design. If this wasn't you, please ignore this email.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+        <!-- /Email container -->
+
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>

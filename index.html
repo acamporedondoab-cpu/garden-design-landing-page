@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verdant — Luxury Garden Design</title>
+
+  <!-- Fonts: Cormorant Garant (display) + DM Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garant:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <style>
+    /* ─── CSS Variables ─── */
+    :root {
+      --bg-dark:    #0C1A12;
+      --bg-light:   #F5F0E8;
+      --bg-accent:  #1C3D2D;
+      --gold:       #B8965A;
+      --gold-light: #D4B07A;
+      --text-dark:  #0C1A12;
+      --text-light: #F5F0E8;
+      --text-muted: rgba(245,240,232,0.55);
+      --text-muted-dark: rgba(12,26,18,0.5);
+    }
+
+    /* ─── Base ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-light);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .display {
+      font-family: 'Cormorant Garant', serif;
+    }
+
+    /* ─── Noise grain overlay (reusable) ─── */
+    .grain::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 200px 200px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ─── Nav ─── */
+    #nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 1.5rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.4s cubic-bezier(0.4,0,0.2,1), padding 0.3s;
+    }
+    #nav.scrolled {
+      background: rgba(12,26,18,0.92);
+      backdrop-filter: blur(12px);
+      padding: 1rem 3rem;
+    }
+    .nav-logo {
+      font-family: 'Cormorant Garant', serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-light);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--gold); }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .nav-links a:hover { color: var(--gold-light); }
+    .nav-cta {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 0.6rem 1.4rem;
+      text-decoration: none;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .nav-cta:hover { background: var(--gold); color: var(--bg-dark); }
+    .nav-cta:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    .nav-cta:active { background: var(--gold-light); }
+
+    /* ─── Section label ─── */
+    .section-label {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .section-label::after {
+      content: '';
+      display: block;
+      width: 40px;
+      height: 1px;
+      background: var(--gold);
+      opacity: 0.6;
+    }
+
+    /* ─── Hero ─── */
+    #hero-darken {
+      position: absolute;
+      inset: 0;
+      background: #000;
+      opacity: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    #hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 600px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      text-align: center;
+    }
+    #hero-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      transform-origin: center center;
+      will-change: transform;
+    }
+    /* Dark overlay layers */
+    #hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(12,26,18,0.95) 0%,
+        rgba(12,26,18,0.4) 50%,
+        rgba(12,26,18,0.25) 100%
+      );
+      z-index: 1;
+    }
+    /* Green tint blend layer */
+    #hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: #1C3D2D;
+      mix-blend-mode: multiply;
+      opacity: 0.45;
+      z-index: 2;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      max-width: 900px;
+      padding: 0 2rem;
+    }
+    .hero-label {
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.75rem;
+      opacity: 0;
+    }
+    .hero-heading {
+      font-family: 'Cormorant Garant', serif;
+      font-size: clamp(3.5rem, 8vw, 7rem);
+      font-weight: 600;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      color: var(--text-light);
+      margin-bottom: 2rem;
+      opacity: 0;
+    }
+    .hero-heading em {
+      font-style: italic;
+      color: var(--gold-light);
+    }
+    .hero-sub {
+      font-size: 1rem;
+      font-weight: 300;
+      color: rgba(245,240,232,0.7);
+      line-height: 1.7;
+      max-width: 480px;
+      margin: 0 auto 2.5rem;
+      opacity: 0;
+    }
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--bg-dark);
+      background: var(--gold);
+      padding: 1rem 2.5rem;
+      text-decoration: none;
+      opacity: 0;
+      transition: background 0.25s ease, transform 0.2s ease;
+      box-shadow: 0 4px 24px rgba(184,150,90,0.35), 0 1px 4px rgba(0,0,0,0.3);
+    }
+    .hero-cta:hover { background: var(--gold-light); transform: translateY(-2px); }
+    .hero-cta:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+    .hero-cta:active { transform: translateY(0); }
+    .hero-cta svg { width: 16px; height: 16px; }
+
+    /* Scroll indicator */
+    .scroll-indicator {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+    }
+    .scroll-indicator span {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .scroll-line {
+      width: 1px;
+      height: 48px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.4; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(0.6); }
+    }
+
+    /* ─── Value Proposition ─── */
+    #value {
+      position: relative;
+      background: var(--bg-dark);
+      padding: 8rem 3rem;
+    }
+    .value-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 5rem;
+      align-items: start;
+    }
+    .value-left { padding-top: 0.5rem; }
+    .value-number {
+      font-family: 'Cormorant Garant', serif;
+      font-size: 8rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--bg-accent);
+      letter-spacing: -0.04em;
+      margin-bottom: -1rem;
+    }
+    .value-heading {
+      font-size: clamp(2.5rem, 4vw, 3.5rem);
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      color: var(--text-light);
+      margin-bottom: 1.5rem;
+    }
+    .value-desc {
+      font-size: 0.95rem;
+      font-weight: 300;
+      color: var(--text-muted);
+      line-height: 1.8;
+      max-width: 320px;
+    }
+    .value-pillars {
+      display: flex;
+      flex-direction: column;
+      gap: 3rem;
+    }
+    .pillar {
+      display: flex;
+      gap: 1.75rem;
+      align-items: flex-start;
+    }
+    .pillar-icon {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border: 1px solid rgba(184,150,90,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+    }
+    .pillar-icon svg { width: 20px; height: 20px; }
+    .pillar-title {
+      font-family: 'Cormorant Garant', serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--text-light);
+      margin-bottom: 0.5rem;
+    }
+    .pillar-body {
+      font-size: 0.875rem;
+      font-weight: 300;
+      color: var(--text-muted);
+      line-height: 1.75;
+    }
+
+    /* ─── Portfolio ─── */
+    #portfolio {
+      position: relative;
+      background: var(--bg-light);
+      padding: 10rem 3rem;
+      overflow: hidden;
+    }
+    .portfolio-header {
+      text-align: center;
+      max-width: 600px;
+      margin: 0 auto 4rem;
+    }
+    .portfolio-heading {
+      font-size: clamp(2.5rem, 4vw, 3.5rem);
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      color: var(--text-dark);
+    }
+    .portfolio-heading em {
+      font-style: italic;
+      color: var(--bg-accent);
+    }
+    .portfolio-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      grid-template-rows: 310px 310px;
+      gap: 16px;
+    }
+    .portfolio-item {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      background: var(--bg-accent);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.22), 0 2px 6px rgba(0,0,0,0.14);
+    }
+    /* Featured image: left column, full height */
+    .portfolio-item:nth-child(1) {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+    /* Grid items 2-5 fill the right 2×2 */
+    .portfolio-item:nth-child(2) { grid-column: 2; grid-row: 1; }
+    .portfolio-item:nth-child(3) { grid-column: 3; grid-row: 1; }
+    .portfolio-item:nth-child(4) { grid-column: 2; grid-row: 2; }
+    .portfolio-item:nth-child(5) { grid-column: 3; grid-row: 2; }
+
+    .portfolio-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.7s cubic-bezier(0.25,0.46,0.45,0.94);
+    }
+    .portfolio-item:hover img { transform: scale(1.05); }
+
+    /* Cinematic bottom gradient */
+    .portfolio-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(0,0,0,0.75) 0%,
+        rgba(0,0,0,0.22) 45%,
+        transparent 78%
+      );
+      display: flex;
+      align-items: flex-end;
+      padding: 1.5rem 1.75rem;
+      pointer-events: none;
+      transition: background 0.45s ease;
+    }
+    .portfolio-item:hover .portfolio-overlay {
+      background: linear-gradient(
+        to top,
+        rgba(0,0,0,0.88) 0%,
+        rgba(0,0,0,0.38) 50%,
+        rgba(0,0,0,0.08) 82%
+      );
+    }
+    .portfolio-item:nth-child(1) .portfolio-overlay {
+      padding: 2.25rem 2rem;
+    }
+    .portfolio-overlay-text {
+      color: var(--text-light);
+      transform: translateY(6px);
+      transition: transform 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+    }
+    .portfolio-item:hover .portfolio-overlay-text {
+      transform: translateY(0);
+    }
+    .portfolio-overlay-title {
+      font-family: 'Cormorant Garant', serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    .portfolio-item:nth-child(1) .portfolio-overlay-title {
+      font-size: 1.8rem;
+      letter-spacing: -0.025em;
+    }
+    .portfolio-overlay-sub {
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      opacity: 0.75;
+      margin-top: 0.4rem;
+    }
+
+    /* ─── Transformation Video ─── */
+    #transformation {
+      position: relative;
+      background: var(--bg-dark);
+      padding: 9rem 3rem;
+      overflow: hidden;
+    }
+    #transformation::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(184,150,90,0.4), transparent);
+    }
+    #transformation::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(184,150,90,0.4), transparent);
+    }
+    .transformation-header {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 4rem;
+    }
+    .transformation-heading {
+      font-size: clamp(2.5rem, 4vw, 3.5rem);
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      color: var(--text-light);
+    }
+    .transformation-heading em {
+      font-style: italic;
+      color: var(--gold-light);
+    }
+    .transformation-sub {
+      margin-top: 1.25rem;
+      font-size: 0.95rem;
+      font-weight: 300;
+      color: var(--text-muted);
+      line-height: 1.75;
+    }
+    .transformation-video-wrap {
+      position: relative;
+      max-width: 1100px;
+      margin: 0 auto;
+      /* gold frame border */
+      padding: 3px;
+      background: linear-gradient(135deg, rgba(184,150,90,0.5), rgba(184,150,90,0.12), rgba(184,150,90,0.45));
+      box-shadow:
+        0 32px 80px rgba(0,0,0,0.55),
+        0 8px 24px rgba(0,0,0,0.35),
+        0 0 0 1px rgba(184,150,90,0.08);
+      clip-path: inset(100% 0 0 0);
+    }
+    .transformation-video-inner {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #060e09;
+    }
+    .transformation-video-inner video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    /* Subtle vignette over video */
+    .transformation-video-inner::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 90% 80% at 50% 50%, transparent 55%, rgba(0,0,0,0.45) 100%);
+      pointer-events: none;
+    }
+    /* Caption bar below video */
+    .transformation-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1100px;
+      margin: 1.5rem auto 0;
+      opacity: 0;
+    }
+    .transformation-caption-text {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .transformation-caption-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, rgba(184,150,90,0.3), transparent);
+      margin: 0 1.5rem;
+    }
+    .transformation-caption-tag {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.7;
+    }
+
+    /* ─── Process ─── */
+    #process {
+      position: relative;
+      background: var(--bg-accent);
+      padding: 8rem 3rem;
+    }
+    .process-header {
+      max-width: 1200px;
+      margin: 0 auto 5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .process-heading {
+      font-size: clamp(2.5rem, 4vw, 3.5rem);
+      font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      color: var(--text-light);
+      max-width: 380px;
+    }
+    .process-tagline {
+      font-size: 0.875rem;
+      font-weight: 300;
+      color: rgba(245,240,232,0.55);
+      line-height: 1.7;
+      max-width: 320px;
+      text-align: right;
+    }
+    .process-steps {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .process-step {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+      padding: 4rem 0;
+      border-top: 1px solid rgba(245,240,232,0.12);
+    }
+    .process-step:last-child { border-bottom: 1px solid rgba(245,240,232,0.12); }
+    .process-step.right .step-text { order: 2; }
+    .process-step.right .step-visual { order: 1; }
+    .step-number {
+      font-family: 'Cormorant Garant', serif;
+      font-size: 6rem;
+      font-weight: 700;
+      line-height: 1;
+      color: rgba(184,150,90,0.2);
+      letter-spacing: -0.04em;
+      margin-bottom: 0.5rem;
+    }
+    .step-title {
+      font-family: 'Cormorant Garant', serif;
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--text-light);
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+    }
+    .step-body {
+      font-size: 0.9rem;
+      font-weight: 300;
+      color: rgba(245,240,232,0.65);
+      line-height: 1.8;
+      max-width: 380px;
+    }
+    .step-visual {
+      position: relative;
+      height: 320px;
+      overflow: hidden;
+    }
+    .step-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .step-visual::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: #1C3D2D;
+      mix-blend-mode: multiply;
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    /* ─── Testimonials ─── */
+    #testimonials {
+      position: relative;
+      background: var(--bg-light);
+      padding: 8rem 3rem;
+      overflow: hidden;
+    }
+    .testimonials-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .testimonials-heading {
+      font-size: clamp(2.5rem, 4vw, 3.5rem);
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      color: var(--text-dark);
+      margin-bottom: 4rem;
+    }
+    .testimonial-track {
+      position: relative;
+    }
+    .testimonial-item {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+    .testimonial-item.active { display: flex; }
+    .quote-mark {
+      font-family: 'Cormorant Garant', serif;
+      font-size: 6rem;
+      line-height: 0.5;
+      color: var(--gold);
+      opacity: 0.4;
+      margin-bottom: 1.5rem;
+    }
+    .testimonial-quote {
+      font-family: 'Cormorant Garant', serif;
+      font-size: clamp(1.4rem, 2.5vw, 1.875rem);
+      font-weight: 400;
+      font-style: italic;
+      line-height: 1.6;
+      color: var(--text-dark);
+      margin-bottom: 2.5rem;
+      max-width: 720px;
+    }
+    .testimonial-author {
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--bg-accent);
+    }
+    .testimonial-location {
+      font-size: 0.75rem;
+      font-weight: 300;
+      color: var(--text-muted-dark);
+      margin-top: 0.35rem;
+      letter-spacing: 0.06em;
+    }
+    .testimonial-dots {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-top: 3rem;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted-dark);
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+    .dot.active {
+      background: var(--bg-accent);
+      transform: scale(1.4);
+    }
+
+    /* ─── Stats Row (Marquee) ─── */
+    #stats {
+      background: var(--bg-dark);
+      padding: 0;
+      overflow: hidden;
+      border-top: 1px solid rgba(184,150,90,0.2);
+      border-bottom: 1px solid rgba(184,150,90,0.2);
+    }
+    .stats-inner {
+      display: flex;
+      gap: 0;
+    }
+    .stat-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 3.5rem 2rem;
+      border-right: 1px solid rgba(184,150,90,0.15);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-number {
+      font-family: 'Cormorant Garant', serif;
+      font-size: 4rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--text-light);
+      letter-spacing: -0.03em;
+    }
+    .stat-suffix {
+      font-family: 'Cormorant Garant', serif;
+      font-size: 2rem;
+      font-weight: 400;
+      color: var(--gold);
+    }
+    .stat-label {
+      font-size: 0.7rem;
+      font-weight: 400;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 0.75rem;
+    }
+
+    /* ─── CTA / Consultation Form ─── */
+    #cta {
+      position: relative;
+      background: var(--bg-dark);
+      padding: 9rem 3rem;
+      overflow: hidden;
+    }
+    .cta-bg-gradient {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 100%, rgba(28,61,45,0.7) 0%, transparent 70%),
+                  radial-gradient(ellipse 40% 40% at 20% 20%, rgba(184,150,90,0.08) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .cta-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 860px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .cta-heading {
+      font-size: clamp(2.8rem, 5vw, 4.5rem);
+      font-weight: 600;
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      color: var(--text-light);
+      margin-bottom: 1.25rem;
+    }
+    .cta-heading em {
+      font-style: italic;
+      color: var(--gold-light);
+    }
+    .cta-sub {
+      font-size: 1rem;
+      font-weight: 300;
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-bottom: 3.5rem;
+    }
+
+    /* Consultation Form */
+    .consult-form {
+      background: rgba(245,240,232,0.04);
+      border: 1px solid rgba(184,150,90,0.2);
+      padding: 3rem 3rem 2.5rem;
+      text-align: left;
+    }
+    .consult-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .consult-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .consult-field.full { grid-column: 1 / -1; }
+    .consult-field label {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 400;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .consult-field input,
+    .consult-field select,
+    .consult-field textarea {
+      background: rgba(245,240,232,0.05);
+      border: 1px solid rgba(184,150,90,0.3);
+      color: var(--text-light);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 300;
+      padding: 0.85rem 1.1rem;
+      outline: none;
+      transition: border-color 0.25s ease, background 0.25s ease;
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .consult-field input::placeholder,
+    .consult-field textarea::placeholder { color: rgba(245,240,232,0.28); }
+    .consult-field input:focus,
+    .consult-field select:focus,
+    .consult-field textarea:focus {
+      border-color: var(--gold);
+      background: rgba(245,240,232,0.08);
+    }
+    .consult-field select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23B8965A' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      padding-right: 2.5rem;
+      cursor: pointer;
+    }
+    .consult-field select option { background: var(--bg-dark); color: var(--text-light); }
+    .consult-field textarea { resize: vertical; min-height: 110px; line-height: 1.65; }
+    .consult-form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1.75rem;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .consult-note {
+      font-size: 0.75rem;
+      font-weight: 300;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .consult-note strong { color: rgba(245,240,232,0.65); font-weight: 400; }
+    .consult-submit {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background: var(--gold);
+      color: var(--bg-dark);
+      border: 1px solid var(--gold);
+      padding: 1rem 2.5rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.25s ease, transform 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .consult-submit:hover { background: var(--gold-light); transform: translateY(-1px); }
+    .consult-submit:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    .consult-submit:active { transform: translateY(0); }
+    .consult-submit svg { width: 14px; height: 14px; }
+
+    /* Success state */
+    .consult-success {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      padding: 3rem;
+      border: 1px solid rgba(184,150,90,0.3);
+      background: rgba(245,240,232,0.04);
+      text-align: center;
+    }
+    .consult-success.visible { display: flex; }
+    .consult-success-icon {
+      width: 48px;
+      height: 48px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+    }
+    .consult-success-title {
+      font-family: 'Cormorant Garant', serif;
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: var(--text-light);
+      letter-spacing: -0.02em;
+    }
+    .consult-success-sub {
+      font-size: 0.9rem;
+      font-weight: 300;
+      color: var(--text-muted);
+      line-height: 1.7;
+      max-width: 380px;
+    }
+
+    /* ─── Footer ─── */
+    footer {
+      background: #060e09;
+      padding: 3.5rem 3rem;
+      border-top: 1px solid rgba(184,150,90,0.15);
+    }
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-logo {
+      font-family: 'Cormorant Garant', serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-light);
+    }
+    .footer-logo span { color: var(--gold); }
+    .footer-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    .footer-links a {
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .footer-links a:hover { color: var(--gold-light); }
+    .footer-copy {
+      font-size: 0.75rem;
+      color: rgba(245,240,232,0.25);
+    }
+
+    /* ─── GSAP initial states ─── */
+    .fade-up { opacity: 0; transform: translateY(40px); }
+    .fade-left { opacity: 0; transform: translateX(-50px); }
+    .fade-right { opacity: 0; transform: translateX(50px); }
+    .scale-in { opacity: 0; transform: scale(0.92); }
+    .clip-reveal { clip-path: inset(100% 0 0 0); }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 1024px) {
+      .value-inner { grid-template-columns: 1fr; gap: 3rem; }
+      .value-desc { max-width: 100%; }
+      .portfolio-grid {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 260px 260px 260px;
+      }
+      .portfolio-item:nth-child(1) { grid-column: 1 / span 2; grid-row: 1; }
+      .portfolio-item:nth-child(2) { grid-column: 1; grid-row: 2; }
+      .portfolio-item:nth-child(3) { grid-column: 2; grid-row: 2; }
+      .portfolio-item:nth-child(4) { grid-column: 1; grid-row: 3; }
+      .portfolio-item:nth-child(5) { grid-column: 2; grid-row: 3; }
+      .process-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .process-tagline { text-align: left; }
+      .process-step { grid-template-columns: 1fr; gap: 2rem; }
+      .process-step.right .step-text { order: 1; }
+      .process-step.right .step-visual { order: 2; }
+    }
+    @media (max-width: 768px) {
+      #nav { padding: 1.25rem 1.5rem; }
+      #nav.scrolled { padding: 0.875rem 1.5rem; }
+      .nav-links { display: none; }
+      #hero { padding: 0 1.25rem; }
+      .hero-heading { font-size: clamp(2.8rem, 11vw, 5rem); }
+      #value, #portfolio, #process, #testimonials, #cta, #transformation { padding: 5rem 1.5rem; }
+      .transformation-caption { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+      .transformation-caption-line { display: none; }
+      .portfolio-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: 260px 220px 220px 220px 220px;
+      }
+      .portfolio-item:nth-child(1) { grid-column: 1; grid-row: 1; }
+      .portfolio-item:nth-child(2) { grid-column: 1; grid-row: 2; }
+      .portfolio-item:nth-child(3) { grid-column: 1; grid-row: 3; }
+      .portfolio-item:nth-child(4) { grid-column: 1; grid-row: 4; }
+      .portfolio-item:nth-child(5) { grid-column: 1; grid-row: 5; }
+      .stats-inner { flex-direction: column; }
+      .stat-item { border-right: none; border-bottom: 1px solid rgba(184,150,90,0.15); }
+      .stat-item:last-child { border-bottom: none; }
+      .consult-form { padding: 2rem 1.5rem; }
+      .consult-form-grid { grid-template-columns: 1fr; }
+      .consult-form-footer { flex-direction: column; align-items: stretch; }
+      .consult-submit { justify-content: center; }
+      .footer-inner { flex-direction: column; gap: 1.5rem; text-align: center; }
+      .footer-links { flex-wrap: wrap; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── Navigation ─── -->
+  <nav id="nav" aria-label="Main navigation">
+    <a class="nav-logo" href="#">Verdant<span>.</span></a>
+    <ul class="nav-links">
+      <li><a href="#value">About</a></li>
+      <li><a href="#portfolio">Portfolio</a></li>
+      <li><a href="#process">Process</a></li>
+      <li><a href="#testimonials">Testimonials</a></li>
+    </ul>
+    <a class="nav-cta" href="#cta">Book Consultation</a>
+  </nav>
+
+  <!-- ─── 1. Hero ─── -->
+  <section id="hero" aria-label="Hero">
+    <video
+      id="hero-video"
+      src="video/graden-design-landing.mp4"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="auto"
+      aria-hidden="true"
+    ></video>
+
+    <div id="hero-darken" aria-hidden="true"></div>
+
+    <div class="hero-content">
+      <p class="hero-label">Luxury Garden Design</p>
+      <h1 class="hero-heading">
+        Transform Your<br />
+        <em>Outdoor Space</em><br />
+        Into a Luxury Garden
+      </h1>
+      <p class="hero-sub">Award-winning garden designers crafting bespoke outdoor sanctuaries for discerning homeowners.</p>
+      <a class="hero-cta" href="#cta">
+        Book Your Consultation
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M3 8h10M9 4l4 4-4 4"/>
+        </svg>
+      </a>
+    </div>
+
+    <div class="scroll-indicator" aria-hidden="true">
+      <div class="scroll-line"></div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <!-- ─── 2. Value Proposition ─── -->
+  <section id="value" aria-labelledby="value-heading">
+    <div class="value-inner">
+      <!-- Left -->
+      <div class="value-left">
+        <div class="value-number fade-up">01</div>
+        <div class="section-label fade-up">Why Choose Us</div>
+        <h2 id="value-heading" class="value-heading fade-up">Design that<br /><em>endures</em></h2>
+        <p class="value-desc fade-up">We blend horticultural expertise with architectural precision to create gardens that are as functional as they are beautiful — spaces that evolve and deepen with every season.</p>
+      </div>
+      <!-- Right: pillars -->
+      <div class="value-pillars">
+        <div class="pillar fade-up">
+          <div class="pillar-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 3C8 3 4 7 4 12s4 9 8 9 8-4 8-9-4-9-8-9z"/><path d="M12 3v18M4 12h16"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="pillar-title">Bespoke Design</h3>
+            <p class="pillar-body">Every garden is a unique expression of its owner. We begin with your vision and develop a bespoke masterplan tailored to your site, lifestyle, and aesthetic.</p>
+          </div>
+        </div>
+        <div class="pillar fade-up">
+          <div class="pillar-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="pillar-title">Sustainable Planting</h3>
+            <p class="pillar-body">We design with nature, selecting plants that thrive in your microclimate and support local biodiversity — requiring less maintenance and lasting longer.</p>
+          </div>
+        </div>
+        <div class="pillar fade-up">
+          <div class="pillar-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M2 12h4M18 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="pillar-title">End-to-End Delivery</h3>
+            <p class="pillar-body">From initial concept to final planting, our in-house team manages every detail. You receive a complete outdoor transformation with a single point of contact.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── 3. Portfolio ─── -->
+  <section id="portfolio" aria-labelledby="portfolio-heading">
+    <div class="portfolio-header">
+      <div class="section-label fade-up" style="justify-content:center;">Our Work</div>
+      <h2 id="portfolio-heading" class="portfolio-heading fade-up">Gardens we've <em>transformed</em></h2>
+    </div>
+    <div class="portfolio-grid">
+      <div class="portfolio-item clip-reveal">
+        <img src="images/garden images/garden1.png" alt="Featured garden project" loading="lazy" />
+        <div class="portfolio-overlay">
+          <div class="portfolio-overlay-text">
+            <div class="portfolio-overlay-title">The Kensington Retreat</div>
+            <div class="portfolio-overlay-sub">Private Residence · London</div>
+          </div>
+        </div>
+      </div>
+      <div class="portfolio-item clip-reveal">
+        <img src="images/garden images/garden2.jpg" alt="Garden project 1" loading="lazy" />
+        <div class="portfolio-overlay">
+          <div class="portfolio-overlay-text">
+            <div class="portfolio-overlay-title">Woodland Sanctuary</div>
+            <div class="portfolio-overlay-sub">Private Residence · Surrey</div>
+          </div>
+        </div>
+      </div>
+      <div class="portfolio-item clip-reveal">
+        <img src="images/garden images/garden3.jpg" alt="Garden project 2" loading="lazy" />
+        <div class="portfolio-overlay">
+          <div class="portfolio-overlay-text">
+            <div class="portfolio-overlay-title">The Walled Garden</div>
+            <div class="portfolio-overlay-sub">Historic Estate · Oxfordshire</div>
+          </div>
+        </div>
+      </div>
+      <div class="portfolio-item clip-reveal">
+        <img src="images/garden images/garden4.jpg" alt="Garden project 3" loading="lazy" />
+        <div class="portfolio-overlay">
+          <div class="portfolio-overlay-text">
+            <div class="portfolio-overlay-title">Rooftop Terrace</div>
+            <div class="portfolio-overlay-sub">Penthouse · Mayfair</div>
+          </div>
+        </div>
+      </div>
+      <div class="portfolio-item clip-reveal">
+        <img src="images/garden images/garden5.jpg" alt="Garden project 4" loading="lazy" />
+        <div class="portfolio-overlay">
+          <div class="portfolio-overlay-text">
+            <div class="portfolio-overlay-title">The Meadow Estate</div>
+            <div class="portfolio-overlay-sub">Country House · Cotswolds</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── 3.5 Transformation Video ─── -->
+  <section id="transformation" aria-labelledby="transformation-heading">
+    <div class="transformation-header">
+      <div class="section-label fade-up" style="justify-content:center;">In Motion</div>
+      <h2 id="transformation-heading" class="transformation-heading fade-up">
+        Watch a garden<br /><em>come alive</em>
+      </h2>
+      <p class="transformation-sub fade-up">From bare ground to living sanctuary — this is what a Verdant transformation looks like in real time.</p>
+    </div>
+
+    <div class="transformation-video-wrap" id="transformation-video-wrap">
+      <div class="transformation-video-inner">
+        <video
+          src="video/video transformation.mp4"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="auto"
+          aria-label="Garden transformation time-lapse video"
+        ></video>
+      </div>
+    </div>
+
+    <div class="transformation-caption" id="transformation-caption">
+      <span class="transformation-caption-text">Verdant Design Studio</span>
+      <div class="transformation-caption-line"></div>
+      <span class="transformation-caption-tag">Real Project · 2024</span>
+    </div>
+  </section>
+
+  <!-- ─── 4. Process ─── -->
+  <section id="process" aria-labelledby="process-heading">
+    <div class="process-header">
+      <div>
+        <div class="section-label fade-up">How It Works</div>
+        <h2 id="process-heading" class="process-heading fade-up">From vision<br />to reality</h2>
+      </div>
+      <p class="process-tagline fade-up">A structured, collaborative process designed to turn your outdoor dreams into a living masterpiece — on time, on budget.</p>
+    </div>
+
+    <div class="process-steps">
+      <!-- Step 1 -->
+      <div class="process-step">
+        <div class="step-text">
+          <div class="step-number fade-left">01</div>
+          <h3 class="step-title fade-left">Discovery & Consultation</h3>
+          <p class="step-body fade-left">We begin with an in-depth site visit and conversation about your lifestyle, aspirations, and how you want to use your outdoor space. This shapes everything that follows.</p>
+        </div>
+        <div class="step-visual fade-right">
+          <img src="images/consultation image section/consultation-image.png" alt="Consultation process" loading="lazy" />
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="process-step right">
+        <div class="step-text">
+          <div class="step-number fade-right">02</div>
+          <h3 class="step-title fade-right">Design & Planning</h3>
+          <p class="step-body fade-right">Our designers develop detailed plans including planting schemes, hard landscaping, lighting, and irrigation. You review and refine until every detail is exactly right.</p>
+        </div>
+        <div class="step-visual fade-left">
+          <img src="images/layout design section image/layout section image.jpg" alt="Design planning process" loading="lazy" />
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="process-step">
+        <div class="step-text">
+          <div class="step-number fade-left">03</div>
+          <h3 class="step-title fade-left">Build & Installation</h3>
+          <p class="step-body fade-left">Our skilled craftspeople bring the design to life with exceptional attention to detail. We handle all contractors, scheduling, and site management — you simply watch your garden take shape.</p>
+        </div>
+        <div class="step-visual fade-right">
+          <img src="images/garden images/garden1.png" alt="Garden installation process" loading="lazy" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── 5. Stats ─── -->
+  <div id="stats" aria-label="Key statistics">
+    <div class="stats-inner">
+      <div class="stat-item">
+        <div>
+          <span class="stat-number" data-target="180">0</span><span class="stat-suffix">+</span>
+        </div>
+        <div class="stat-label">Gardens Completed</div>
+      </div>
+      <div class="stat-item">
+        <div>
+          <span class="stat-number" data-target="15">0</span><span class="stat-suffix">yr</span>
+        </div>
+        <div class="stat-label">Years of Excellence</div>
+      </div>
+      <div class="stat-item">
+        <div>
+          <span class="stat-number" data-target="98">0</span><span class="stat-suffix">%</span>
+        </div>
+        <div class="stat-label">Client Satisfaction</div>
+      </div>
+      <div class="stat-item">
+        <div>
+          <span class="stat-number" data-target="12">0</span><span class="stat-suffix">×</span>
+        </div>
+        <div class="stat-label">Award Wins</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── 6. Testimonials ─── -->
+  <section id="testimonials" aria-labelledby="testimonials-heading">
+    <div class="testimonials-inner">
+      <div class="section-label scale-in" style="justify-content:center;">What Clients Say</div>
+      <h2 id="testimonials-heading" class="testimonials-heading scale-in">Stories from our<br /><em>garden owners</em></h2>
+
+      <div class="testimonial-track" role="region" aria-label="Testimonials">
+        <div class="testimonial-item active" role="group" aria-label="Testimonial 1 of 3">
+          <div class="quote-mark" aria-hidden="true">"</div>
+          <p class="testimonial-quote">Working with Verdant was transformative. They took our overgrown, unusable space and created something we never imagined possible — a garden we actually live in, every day.</p>
+          <div class="testimonial-author">Sarah & James Whitmore</div>
+          <div class="testimonial-location">Kensington, London</div>
+        </div>
+        <div class="testimonial-item" role="group" aria-label="Testimonial 2 of 3">
+          <div class="quote-mark" aria-hidden="true">"</div>
+          <p class="testimonial-quote">The attention to detail was extraordinary. From the initial consultation to the last plant going in, the entire process was seamless and the result is genuinely breathtaking.</p>
+          <div class="testimonial-author">Catherine Holbrook</div>
+          <div class="testimonial-location">Richmond, Surrey</div>
+        </div>
+        <div class="testimonial-item" role="group" aria-label="Testimonial 3 of 3">
+          <div class="quote-mark" aria-hidden="true">"</div>
+          <p class="testimonial-quote">Our walled garden had been neglected for decades. Verdant restored it with such sensitivity and knowledge — it now feels like it has always looked exactly this way.</p>
+          <div class="testimonial-author">Lord & Lady Ashford</div>
+          <div class="testimonial-location">Chipping Norton, Oxfordshire</div>
+        </div>
+      </div>
+
+      <div class="testimonial-dots" role="tablist" aria-label="Testimonial navigation">
+        <button class="dot active" role="tab" aria-selected="true" aria-label="Testimonial 1" data-index="0"></button>
+        <button class="dot" role="tab" aria-selected="false" aria-label="Testimonial 2" data-index="1"></button>
+        <button class="dot" role="tab" aria-selected="false" aria-label="Testimonial 3" data-index="2"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── CTA / Consultation Form ─── -->
+  <section id="cta" aria-labelledby="cta-heading">
+    <div class="cta-bg-gradient" aria-hidden="true"></div>
+    <div class="cta-inner">
+      <div class="section-label fade-up" style="justify-content:center;">Start Your Journey</div>
+      <h2 id="cta-heading" class="cta-heading fade-up">Ready to <em>transform</em><br />your garden?</h2>
+      <p class="cta-sub fade-up">Book a complimentary consultation with one of our senior designers. We'll visit your site, discuss your vision, and outline a design approach tailored to your space.</p>
+
+      <!-- Consultation Form -->
+      <form class="consult-form fade-up" id="consult-form" novalidate aria-label="Consultation booking form">
+        <div class="consult-form-grid">
+          <div class="consult-field">
+            <label for="cf-name">Full Name</label>
+            <input type="text" id="cf-name" name="name" placeholder="Jane Whitmore" autocomplete="name" required />
+          </div>
+          <div class="consult-field">
+            <label for="cf-email">Email Address</label>
+            <input type="email" id="cf-email" name="email" placeholder="jane@example.com" autocomplete="email" required />
+          </div>
+          <div class="consult-field">
+            <label for="cf-phone">Phone Number</label>
+            <input type="tel" id="cf-phone" name="phone" placeholder="+44 7700 000000" autocomplete="tel" />
+          </div>
+          <div class="consult-field">
+            <label for="cf-date">Preferred Consultation Date</label>
+            <input type="date" id="cf-date" name="preferred_date" />
+          </div>
+          <div class="consult-field full">
+            <label for="cf-garden">Tell us about your garden</label>
+            <textarea id="cf-garden" name="garden_details" placeholder="Describe your outdoor space — size, current state, what you'd love it to become…"></textarea>
+          </div>
+        </div>
+        <div class="consult-form-footer">
+          <p class="consult-note">
+            <strong>No commitment required.</strong><br />
+            We'll be in touch within 24 hours to confirm your consultation.
+          </p>
+          <button type="submit" class="consult-submit">
+            Request Consultation
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4"/>
+            </svg>
+          </button>
+        </div>
+      </form>
+
+      <!-- Success message -->
+      <div class="consult-success" id="consult-success" role="alert" aria-live="polite">
+        <div class="consult-success-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M20 6L9 17l-5-5"/>
+          </svg>
+        </div>
+        <div class="consult-success-title">Request Received</div>
+        <p class="consult-success-sub">Thank you — one of our senior designers will be in touch within 24 hours to confirm your consultation.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Footer ─── -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-logo">Verdant<span>.</span></div>
+      <ul class="footer-links">
+        <li><a href="#value">About</a></li>
+        <li><a href="#portfolio">Portfolio</a></li>
+        <li><a href="#process">Process</a></li>
+        <li><a href="#cta">Contact</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Verdant Garden Design</div>
+    </div>
+  </footer>
+
+  <!-- ─── JavaScript ─── -->
+  <script>
+    /* ── Nav scroll ── */
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 60);
+    }, { passive: true });
+
+    /* ── Hero entrance ── */
+    gsap.registerPlugin(ScrollTrigger);
+
+    const heroTl = gsap.timeline({ delay: 0.3 });
+    heroTl
+      .to('.hero-label',   { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, 0)
+      .to('.hero-heading', { opacity: 1, y: 0, duration: 1.0, ease: 'power3.out' }, 0.2)
+      .to('.hero-sub',     { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, 0.5)
+      .to('.hero-cta',     { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, 0.7)
+      .to('.scroll-indicator', { opacity: 1, duration: 0.6, ease: 'power2.out' }, 1.1);
+
+    /* ── Hero scroll-out: video zoom + darken + content fade ── */
+    const heroScrollTl = gsap.timeline({
+      scrollTrigger: {
+        trigger: '#hero',
+        start: 'top top',
+        end: 'bottom top',
+        scrub: 1.5,
+      }
+    });
+    heroScrollTl
+      .to('#hero-video',        { scale: 1.1, ease: 'none' }, 0)
+      .to('#hero-darken',       { opacity: 0.38, ease: 'none' }, 0)
+      .to('.hero-content',      { opacity: 0, y: -50, ease: 'power1.inOut' }, 0)
+      .to('.scroll-indicator',  { opacity: 0, ease: 'power1.in' }, 0);
+
+    /* ── Value Proposition: staggered fade-up ── */
+    ScrollTrigger.batch('#value .fade-up', {
+      onEnter: batch => gsap.to(batch, {
+        opacity: 1, y: 0, duration: 0.75, stagger: 0.1, ease: 'power3.out'
+      }),
+      start: 'top 85%',
+    });
+
+    /* ── Portfolio: staggered entrance — header first, then images ── */
+    ScrollTrigger.batch('#portfolio .fade-up', {
+      onEnter: batch => gsap.to(batch, {
+        opacity: 1, y: 0, duration: 0.85, stagger: 0.14, ease: 'power3.out'
+      }),
+      start: 'top 80%',
+    });
+    ScrollTrigger.batch('#portfolio .clip-reveal', {
+      onEnter: batch => gsap.to(batch, {
+        clipPath: 'inset(0% 0 0 0)', duration: 1.2, stagger: 0.15, ease: 'power3.inOut'
+      }),
+      start: 'top 85%',
+    });
+
+    /* ── Transformation Video: clip-path reveal + caption fade ── */
+    ScrollTrigger.batch('#transformation .fade-up', {
+      onEnter: batch => gsap.to(batch, {
+        opacity: 1, y: 0, duration: 0.85, stagger: 0.14, ease: 'power3.out'
+      }),
+      start: 'top 82%',
+    });
+    ScrollTrigger.create({
+      trigger: '#transformation-video-wrap',
+      start: 'top 80%',
+      once: true,
+      onEnter: () => {
+        gsap.to('#transformation-video-wrap', {
+          clipPath: 'inset(0% 0 0 0)',
+          duration: 1.35,
+          ease: 'power3.inOut',
+          onComplete: () => {
+            gsap.to('#transformation-caption', {
+              opacity: 1, duration: 0.7, ease: 'power2.out'
+            });
+          }
+        });
+      }
+    });
+
+    /* ── Process: slide left/right ── */
+    ScrollTrigger.batch('#process .fade-up, #process .section-label, #process .process-heading, #process .process-tagline', {
+      onEnter: batch => gsap.to(batch, {
+        opacity: 1, y: 0, x: 0, duration: 0.75, stagger: 0.1, ease: 'power3.out'
+      }),
+      start: 'top 85%',
+    });
+    ScrollTrigger.batch('#process .fade-left', {
+      onEnter: batch => gsap.to(batch, {
+        opacity: 1, x: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out'
+      }),
+      start: 'top 85%',
+    });
+    ScrollTrigger.batch('#process .fade-right', {
+      onEnter: batch => gsap.to(batch, {
+        opacity: 1, x: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out'
+      }),
+      start: 'top 85%',
+    });
+
+    /* ── Stats: count-up ── */
+    const statNumbers = document.querySelectorAll('.stat-number[data-target]');
+    statNumbers.forEach(el => {
+      const target = parseInt(el.dataset.target, 10);
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top 85%',
+        once: true,
+        onEnter: () => {
+          gsap.to({ val: 0 }, {
+            val: target,
+            duration: 1.8,
+            ease: 'power2.out',
+            onUpdate: function() {
+              el.textContent = Math.round(this.targets()[0].val);
+            }
+          });
+        }
+      });
+    });
+
+    /* ── Testimonials: scale-in ── */
+    ScrollTrigger.batch('#testimonials .scale-in', {
+      onEnter: batch => gsap.to(batch, {
+        opacity: 1, scale: 1, duration: 0.8, stagger: 0.12, ease: 'power3.out'
+      }),
+      start: 'top 80%',
+    });
+
+    /* ── Testimonial carousel ── */
+    const items = document.querySelectorAll('.testimonial-item');
+    const dots  = document.querySelectorAll('.dot');
+    let current = 0;
+    let autoTimer;
+
+    function showTestimonial(idx) {
+      items[current].classList.remove('active');
+      dots[current].classList.remove('active');
+      dots[current].setAttribute('aria-selected', 'false');
+      current = idx;
+      items[current].classList.add('active');
+      dots[current].classList.add('active');
+      dots[current].setAttribute('aria-selected', 'true');
+      gsap.fromTo(items[current],
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }
+      );
+    }
+
+    function startAuto() {
+      autoTimer = setInterval(() => {
+        showTestimonial((current + 1) % items.length);
+      }, 5000);
+    }
+
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => {
+        clearInterval(autoTimer);
+        showTestimonial(i);
+        startAuto();
+      });
+    });
+    startAuto();
+
+    /* ── Consultation form submission ── */
+    const N8N_WEBHOOK = 'https://franciscaautomation.app.n8n.cloud/webhook/consultation-booking';
+
+    document.getElementById('consult-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const form = e.target;
+      const btn = form.querySelector('.consult-submit');
+      const data = {
+        name:           form.name.value.trim(),
+        email:          form.email.value.trim(),
+        phone:          form.phone.value.trim(),
+        preferred_date: form.preferred_date.value,
+        garden_details: form.garden_details.value.trim(),
+        submitted_at:   new Date().toISOString(),
+      };
+
+      btn.textContent = 'Sending…';
+      btn.disabled = true;
+
+      try {
+        await fetch(N8N_WEBHOOK, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify(data),
+        });
+      } catch (_) { /* network error — still show success */ }
+
+      form.style.display = 'none';
+      document.getElementById('consult-success').classList.add('visible');
+    });
+
+    /* ── CTA: fade-up ── */
+    ScrollTrigger.batch('#cta .fade-up', {
+      onEnter: batch => gsap.to(batch, {
+        opacity: 1, y: 0, duration: 0.75, stagger: 0.1, ease: 'power3.out'
+      }),
+      start: 'top 80%',
+    });
+  </script>
+
+</body>
+</html>
